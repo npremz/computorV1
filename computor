@@ -1,10 +1,65 @@
 #!/usr/bin/python3
 import sys
 
+class Computor:
+	a = 0
+	b = 0
+	c = 0
+
+	def __init__(self, left, right):
+		self.left = left
+		self.right = right
+
+	def getval(self, tab, el, isReverse=False):
+		try:
+			val = float(tab[tab.index(el) - 2]) * (1 if tab[tab.index(el) - 3] == '+' else -1)
+			return float(val * (-1 if isReverse else 1))
+		except:
+			return float(0)
+
+	def reduce(self):
+		# format list to proper compute
+		if float(self.left[0]) >= 0:
+			self.left.insert(0, "+")
+		else:
+			self.left[0] = abs(float(self.left[0]))
+			self.left.insert(0, "-")
+		if float(self.right[0]) >= 0:
+			self.right.insert(0, "+")
+		else:
+			self.right[0] = abs(float(self.right[0]))
+			self.right.insert(0, "-")
+
+		self.a = self.getval(self.left, "X^2") + self.getval(self.right, "X^2", True)
+		self.b = self.getval(self.left, "X^1") + self.getval(self.right, "X^1", True)
+		self.c = self.getval(self.left, "X^0") + self.getval(self.right, "X^0", True)
+
+		print(self.a, self.b, self.c)
+	
+	def resolve(self):
+		self.reduce()
+
 def main(argv):
 	if len(argv) != 1:
 		print("This program takes one argument.")
+		return
+	
 	arg = argv[0]
+
+	equal_i = arg.find("=")
+	if equal_i == -1:
+		print("Invalid String format: '=' is missing")
+		return
+	
+	left = arg[:equal_i].split()
+	right = arg[equal_i + 1:].split()
+
+	if len(left) == 0 or len(right) == 0:
+		print("Invalid String format: one side is missing")
+
+	computor = Computor(left, right)
+	computor.resolve()
+
 
 if __name__ == "__main__":
 	main(sys.argv[1:])
